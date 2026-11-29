@@ -157,6 +157,35 @@ details.iq textarea{width:100%;min-height:70px;border:1px dashed var(--line);bor
 
 /* code task */
 .editor{width:100%;min-height:260px;font:13.5px/1.55 var(--f-mono);background:var(--code-bg);color:var(--fg);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;resize:vertical;tab-size:2;white-space:pre;overflow:auto}
+/* snippet + symbol keys above the editor (mainly for phones) */
+.ed-wrap{display:flex;flex-direction:column;gap:8px}
+.kb{position:sticky;top:0;z-index:5;display:flex;flex-direction:column;gap:6px;padding:8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.kb-row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.kb-row::-webkit-scrollbar{display:none}
+.kb-row button{flex:none;font:600 .82rem/1 var(--f-mono);padding:8px 11px;min-height:34px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);white-space:nowrap;touch-action:manipulation;-webkit-user-select:none;user-select:none;font-variant-ligatures:none}
+.kb-row button:active{background:var(--accent-soft);border-color:var(--accent)}
+.kb-row.snip button{background:var(--accent-soft);border-color:transparent;color:var(--fg)}
+.kb-row.snip button:active{border-color:var(--accent)}
+.kb-row.sym button{min-width:38px}
+.kb-row .sep{flex:none;width:1px;background:var(--line);margin:4px 2px}
+.kb-hide{display:flex;align-items:center;gap:5px}
+.kb-hide button{border:0;background:none;color:var(--muted);font-size:.78rem;font-weight:600;padding:2px 4px}
+.kb-hide .eyebrow{flex:none;max-width:76px;line-height:1.15;font-size:.68rem}
+.kb-q{flex:1;min-width:0;height:34px;padding:0 10px;font:inherit;font-size:.88rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+.kb-q::placeholder{color:var(--muted)}
+.kb-q::-webkit-search-decoration,.kb-q::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+.kb-q:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+.kb.off .kb-q{display:none}
+.kb.off .kb-hide .eyebrow{flex:1;max-width:none}
+.kb-hide .ur{display:grid;place-items:center;width:42px;height:34px;padding:0;flex:none;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);touch-action:manipulation}
+.kb-hide .ur:active{background:var(--accent-soft);border-color:var(--accent)}
+.kb-hide .ur:disabled{opacity:.35}
+.kb-hide .kb-tg{display:grid;place-items:center;width:34px;height:34px;padding:0;flex:none;color:var(--muted)}
+.kb-hide .kb-tg svg{transition:transform .2s}
+.kb.off .kb-tg svg{transform:rotate(180deg)}
+.kb-none{color:var(--muted);font-size:.85rem;padding:8px 4px;white-space:nowrap}
+.kb.off .kb-hide .eyebrow{color:var(--muted)}
+.kb.off .kb-row{display:none}
 .tests{display:flex;flex-direction:column;gap:6px;font-size:.9rem}
 .test{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border-radius:8px;background:var(--surface)}
 .test .s{font-weight:700;width:18px;flex:none}
@@ -300,6 +329,8 @@ pre.cmp-out{background:#0F1A14;color:#CFE8D8;border-color:#0F1A14}
   /* module tabs stick under the top bar */
   .tabs{position:sticky;top:calc(var(--tb) + env(safe-area-inset-top,0px));z-index:10;background:var(--bg);margin-inline:-16px;padding-inline:12px;scrollbar-width:none;scroll-padding-inline:16px}
   .tabs::-webkit-scrollbar{display:none}
+  /* key panel sticks right under the top bar + tabs */
+  .kb{top:calc(var(--tb) + env(safe-area-inset-top,0px) + 54px)}
   .tabs button{padding:13px 12px;flex:none}
   .stack{gap:26px}
   .section{max-width:none}
@@ -332,6 +363,11 @@ pre.cmp-out{background:#0F1A14;color:#CFE8D8;border-color:#0F1A14}
   /* 16px on inputs stops iOS from zooming the page on focus */
   .field input,.field select,.field textarea,details.iq textarea{font-size:16px}
   .editor{font-size:16px;min-height:300px}
+  .kb-row button{min-height:40px;padding:10px 12px;font-size:.88rem}
+  .kb-q{font-size:16px;height:38px}
+  .kb-hide .ur{height:38px;width:36px}
+  .kb-hide .kb-tg{height:38px;width:28px}
+  .kb-hide .eyebrow{max-width:62px;font-size:.62rem}
   .btns > .btn{flex:1 1 auto;justify-content:center;min-height:44px}
   #addBlock{flex:none;min-width:48px}
   .opt{padding:14px;min-height:52px}
@@ -2080,18 +2116,22 @@ function renderCode(m, body){
   const src = S.code[m.id] ?? t.starter;
   body.innerHTML = `<div class="stack" style="gap:14px">
     <div class="section"><h2>${t.title}</h2><div>${t.desc}</div></div>
-    <textarea class="editor" id="ed-${m.id}" spellcheck="false" aria-label="Редактор кода">${esc(src)}</textarea>
+    <div class="ed-wrap">${keyPanel()}
+    <textarea class="editor" id="ed-${m.id}" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" aria-label="Редактор кода">${esc(src)}</textarea></div>
     <div class="btns"><button class="btn primary" id="run">Запустить тесты</button><button class="btn" id="resetCode">Вернуть исходный код</button><button class="btn" id="showSol">Показать решение</button>${S.task[m.id]?'<span class="solved">✓ Задача решена</span>':''}</div>
     <div class="tests" id="tests"></div>
     <div id="sol" hidden>${code(t.solution)}</div>
   </div>`;
   const ed = $('#ed-'+m.id);
   ed.addEventListener('keydown', e=>{
-    if (e.key==='Tab'){ e.preventDefault(); const s=ed.selectionStart; ed.value=ed.value.slice(0,s)+'  '+ed.value.slice(ed.selectionEnd); ed.selectionStart=ed.selectionEnd=s+2; S.code[m.id]=ed.value; save(); }
-    if ((e.metaKey||e.ctrlKey) && e.key==='Enter'){ e.preventDefault(); run(); }
+    if (e.key==='Tab'){ e.preventDefault(); edIndent(ed, e.shiftKey ? -1 : 1); }
+    if ((e.metaKey||e.ctrlKey) && e.key==='Enter'){ e.preventDefault(); run(); return; }
+    if (e.key==='Enter' && !e.shiftKey && !e.altKey && !e.isComposing){ e.preventDefault(); edNewline(ed); }
   });
-  ed.oninput = () => { S.code[m.id] = ed.value; save(); };
-  $('#resetCode').onclick = () => { ed.value = t.starter; S.code[m.id]=t.starter; save(); $('#tests').innerHTML=''; };
+  const hist = edHistory(ed, v => { S.code[m.id] = v; save(); }, body.querySelector('.kb'));
+  ed.oninput = () => { S.code[m.id] = ed.value; save(); hist.record(ed._prog); };
+  bindKeyPanel(body.querySelector('.kb'), ed, hist);
+  $('#resetCode').onclick = () => { ed.value = t.starter; S.code[m.id]=t.starter; save(); hist.record(true); $('#tests').innerHTML=''; };
   $('#showSol').onclick = () => { $('#sol').hidden = !$('#sol').hidden; };
   $('#run').onclick = run;
   function run(){
@@ -2107,6 +2147,212 @@ function renderCode(m, body){
     }).join('') + `<div style="font-weight:700;padding:6px 2px">${pass} из ${t.tests.length} тестов пройдено${pass===t.tests.length?' — задача решена!':''}</div>`;
     if (pass === t.tests.length && !S.task[m.id]){ S.task[m.id]=true; save(); renderNav(); }
   }
+}
+
+/* ---------- editor helpers: snippet blocks + symbol keys ----------
+   In templates: {{text}} is a placeholder (the first one gets selected so you can type over it),
+   {{}} is just a cursor spot, {{body}} takes the selected code (wraps it) or stays empty.
+   block:true snippets start on their own line and keep the current indentation. */
+const SNIPPETS = [
+  ['if',        'if ({{условие}}) {\n  {{body}}\n}', true],
+  ['if…else',   'if ({{условие}}) {\n  {{body}}\n} else {\n  \n}', true],
+  ['else if',   ' else if ({{условие}}) {\n  \n}'],
+  ['? :',       '{{условие}} ? {{a}} : {{b}}'],
+  ['switch',    "switch ({{значение}}) {\n  case 'a':\n    \n    break;\n  default:\n    \n}", true],
+  ['case',      "case {{'a'}}:\n  \n  break;", true],
+  ['for',       'for (let i = 0; i < {{arr}}.length; i++) {\n  {{body}}\n}', true],
+  ['for…of',    'for (const {{item}} of items) {\n  {{body}}\n}', true],
+  ['for…in',    'for (const {{key}} in obj) {\n  {{body}}\n}', true],
+  ['while',     'while ({{условие}}) {\n  {{body}}\n}', true],
+  ['function',  'function {{name}}() {\n  {{body}}\n}', true],
+  ['=>',        '({{x}}) => '],
+  ['return',    'return {{}};', true],
+  ['const',     'const {{name}} = ;', true],
+  ['let',       'let {{name}} = ;', true],
+  ['.map',      '.map(({{x}}) => )'],
+  ['.filter',   '.filter(({{x}}) => )'],
+  ['.reduce',   '.reduce((acc, {{x}}) => acc, 0)'],
+  ['.forEach',  '.forEach(({{x}}) => {\n  \n})'],
+  ['.find',     '.find(({{x}}) => )'],
+  ['try…catch', 'try {\n  {{body}}\n} catch (e) {\n  \n}', true],
+  ['{ ...obj }','{ ...{{obj}} }'],
+  ['[ ...arr ]','[...{{arr}}]'],
+  ['log',       'console.log({{}});', true],
+];
+const SYMBOLS = ['{','}','(',')','[',']',';','=','===','!==','=>',"'",'`','${}','.',',',':','?','!','&&','||','<','>','+','-','*','%'];
+// extra words the block search understands (besides the button label)
+const SNIP_KW = {
+  'if':'условие если', 'if…else':'условие если иначе', 'else if':'иначе если условие', '? :':'тернарный условие',
+  'switch':'выбор кейс', 'case':'кейс', 'for':'цикл счётчик массив', 'for…of':'цикл массив перебор', 'for…in':'цикл объект ключи перебор',
+  'while':'цикл пока', 'function':'функция', '=>':'стрелочная функция arrow', 'return':'вернуть', 'const':'переменная константа', 'let':'переменная',
+  '.map':'массив преобразовать', '.filter':'массив фильтр отбор', '.reduce':'массив сумма свернуть', '.forEach':'массив цикл перебор', '.find':'массив найти поиск',
+  'try…catch':'ошибка исключение', '{ ...obj }':'объект spread копия', '[ ...arr ]':'массив spread копия', 'log':'console вывод лог'
+};
+const snipNorm = t => t.toLowerCase().replace(/[…."'{}\[\]]/g, ' ').replace(/ё/g, 'е');
+const snipMatch = (i, q) => { const w = snipNorm(q).trim().split(/\s+/).filter(Boolean); const hay = snipNorm(SNIPPETS[i][0] + ' ' + (SNIP_KW[SNIPPETS[i][0]] || '')); return w.every(x => hay.includes(x)); };
+const UNDO_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
+let kbOff = false; try { kbOff = localStorage.getItem(KEY+'-kb') === '0'; } catch(e) {}
+
+function keyPanel(){
+  return `<div class="kb${kbOff?' off':''}">
+    <div class="kb-hide"><span class="eyebrow">Блоки и символы</span><input class="kb-q" type="search" enterkeyhint="done" placeholder="Поиск" aria-label="Поиск блока" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="ur" data-k="undo" aria-label="Отменить" title="Отменить (Ctrl+Z)" disabled>${UNDO_SVG}</button><button type="button" class="ur" data-k="redo" aria-label="Повторить" title="Повторить (Ctrl+Shift+Z)" disabled><span style="display:inline-flex;transform:scaleX(-1)">${UNDO_SVG}</span></button><button type="button" class="kb-tg" data-k="toggle" aria-label="${kbOff?'Показать панель':'Скрыть панель'}" aria-expanded="${!kbOff}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button></div>
+    <div class="kb-row snip" aria-label="Блоки кода">${SNIPPETS.map((s,i)=>`<button type="button" data-s="${i}">${esc(s[0])}</button>`).join('')}<span class="kb-none" hidden>Ничего не найдено</span></div>
+    <div class="kb-row sym" aria-label="Символы">
+      <button type="button" data-k="tab" aria-label="Отступ">⇥</button><button type="button" data-k="untab" aria-label="Убрать отступ">⇤</button><span class="sep"></span>
+      ${SYMBOLS.map((c,i)=>`<button type="button" data-c="${i}">${esc(c)}</button>`).join('')}
+    </div></div>`;
+}
+
+function edInsert(ed, text, selFrom, selTo){
+  // execCommand keeps native undo (Ctrl+Z / shake) working; fall back to setRangeText
+  const s = ed.selectionStart;
+  ed.focus();
+  ed._prog = true; // the native input event from execCommand must count as a separate undo step
+  if (!document.execCommand || !document.execCommand('insertText', false, text)){
+    ed.setRangeText(text, s, ed.selectionEnd, 'end');
+  }
+  if (selFrom != null){ ed.selectionStart = s + selFrom; ed.selectionEnd = s + (selTo ?? selFrom); }
+  ed.dispatchEvent(new Event('input')); ed._prog = false;
+}
+const lineStart = (v, i) => v.lastIndexOf('\n', i - 1) + 1;
+const indentOf = (v, i) => v.slice(lineStart(v, i)).match(/^[ \t]*/)[0];
+
+function edSnippet(ed, idx){
+  const [, tpl, block] = SNIPPETS[idx];
+  const v = ed.value, s = ed.selectionStart, e = ed.selectionEnd;
+  const ind = indentOf(v, s);
+  let selected = v.slice(s, e);
+  let prefix = '';
+  if (block && v.slice(lineStart(v, s), s).trim()) prefix = '\n' + ind;
+  if (selected){ // re-indent wrapped code relative to its first line
+    const base = selected.match(/^[ \t]*/)[0];
+    selected = selected.split('\n').map(l => l.startsWith(base) ? l.slice(base.length) : l.trimStart()).join('\n');
+  }
+  // mark the spot to select with \u0001…\u0002: first named placeholder, else {{body}}, else the end
+  const named = tpl.match(/\{\{(?!body\}\})(.*?)\}\}/);
+  const target = named ? named[0] : tpl.includes('{{body}}') ? '{{body}}' : null;
+  let marked = false;
+  let out = tpl.replace(/\{\{(.*?)\}\}/g, (all, ph) => {
+    const txt = ph === 'body' ? selected.replace(/\n/g, '\n  ') : ph;
+    if (!marked && all === target){ marked = true; return '\u0001' + txt + '\u0002'; }
+    return txt;
+  });
+  out = prefix + out.replace(/\n/g, '\n' + ind);
+  let a = out.indexOf('\u0001'), b = out.indexOf('\u0002') - 1;
+  if (a < 0){ a = b = out.length; } else out = out.replace(/[\u0001\u0002]/g, '');
+  edInsert(ed, out, a, b);
+}
+
+function edIndent(ed, dir){
+  const v = ed.value, s = ed.selectionStart, e = ed.selectionEnd;
+  if (dir > 0 && s === e){ edInsert(ed, '  '); return; }
+  const a = lineStart(v, s), b = e > s && v[e-1] === '\n' ? e - 1 : e;
+  const lines = v.slice(a, b).split('\n');
+  const next = lines.map(l => dir > 0 ? '  ' + l : l.replace(/^ {1,2}|^\t/, '')).join('\n');
+  ed.selectionStart = a; ed.selectionEnd = b;
+  edInsert(ed, next);
+  const d0 = dir > 0 ? 2 : -(lines[0].length - lines[0].replace(/^ {1,2}|^\t/, '').length);
+  ed.selectionStart = Math.max(a, s + d0); ed.selectionEnd = a + next.length;
+  if (s === e) ed.selectionEnd = ed.selectionStart;
+}
+
+function edNewline(ed){
+  // keep indentation; after "{" / "(" / "[" indent one level, and split "{|}" onto three lines
+  const v = ed.value, s = ed.selectionStart, e = ed.selectionEnd;
+  const ind = indentOf(v, s);
+  const prev = v.slice(lineStart(v, s), s).trimEnd().slice(-1);
+  const next = v.slice(e).match(/^[ \t]*(.)?/)[1];
+  const opens = '{([:'.includes(prev) && prev !== '';
+  if (opens && '})]'.includes(next || '_') ) {
+    edInsert(ed, '\n' + ind + '  ' + '\n' + ind, ind.length + 3);
+  } else {
+    edInsert(ed, '\n' + ind + (opens ? '  ' : ''));
+  }
+}
+
+/* Own undo/redo history: native undo breaks after code sets ed.value (reset, restore),
+   and phones have no Ctrl+Z. Typing is grouped into one step until a pause of ~1s;
+   every key-panel action is a separate step. */
+function edHistory(ed, onChange, kb){
+  const snap = () => ({v: ed.value, s: ed.selectionStart, e: ed.selectionEnd});
+  const st = [snap()]; let i = 0, last = 0, lastForced = true;
+  const ui = () => {
+    if (!kb) return;
+    kb.querySelector('[data-k="undo"]').disabled = i === 0;
+    kb.querySelector('[data-k="redo"]').disabled = i === st.length - 1;
+  };
+  const record = forced => {
+    const cur = snap(), now = Date.now();
+    if (cur.v === st[i].v){ st[i] = cur; return; }
+    // keep extending the current typing step while the user types without a pause
+    if (!forced && !lastForced && i > 0 && now - last < 1000) st[i] = cur;
+    else { st.length = i + 1; st.push(cur); i++; if (st.length > 200){ st.shift(); i--; } }
+    last = now; lastForced = !!forced; ui();
+  };
+  const go = d => {
+    const j = i + d; if (j < 0 || j >= st.length) return;
+    i = j; lastForced = true;
+    const s = st[i]; ed.value = s.v; ed.focus(); ed.selectionStart = s.s; ed.selectionEnd = s.e;
+    onChange(s.v); ui();
+  };
+  ed.addEventListener('keydown', e => {
+    if (!(e.metaKey || e.ctrlKey) || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (k === 'z' || k === 'я'){ e.preventDefault(); go(e.shiftKey ? 1 : -1); }
+    else if (k === 'y' || k === 'н'){ e.preventDefault(); go(1); }
+  });
+  ui();
+  return {record, undo: () => go(-1), redo: () => go(1)};
+}
+
+function bindKeyPanel(kb, ed, hist){
+  if (!kb) return;
+  const act = btn => {
+    if (btn.disabled) return;
+    const k = btn.dataset.k;
+    if (k === 'undo') return hist && hist.undo();
+    if (k === 'redo') return hist && hist.redo();
+    if (k === 'toggle'){
+      kbOff = !kbOff; kb.classList.toggle('off', kbOff);
+      btn.setAttribute('aria-label', kbOff ? 'Показать панель' : 'Скрыть панель'); btn.setAttribute('aria-expanded', !kbOff);
+      try { localStorage.setItem(KEY+'-kb', kbOff ? '0' : '1'); } catch(e) {}
+      return;
+    }
+    if (k === 'tab') return edIndent(ed, 1);
+    if (k === 'untab') return edIndent(ed, -1);
+    if (btn.dataset.s != null){ edSnippet(ed, +btn.dataset.s); clearSearch(); return; }
+    if (btn.dataset.c != null){
+      const c = SYMBOLS[+btn.dataset.c];
+      if (c === '${}') edInsert(ed, '${}', 2);
+      else edInsert(ed, c.length > 1 && /^[=!]/.test(c) || c === '=>' || c === '&&' || c === '||' ? ' ' + c + ' ' : c);
+    }
+  };
+  // block search: filters the snippet row; Enter inserts the first match
+  const q = kb.querySelector('.kb-q'), snipBtns = [...kb.querySelectorAll('[data-s]')], none = kb.querySelector('.kb-none');
+  const filter = () => {
+    const v = q.value.trim(); let n = 0;
+    snipBtns.forEach(b => { const ok = !v || snipMatch(+b.dataset.s, v); b.hidden = !ok; if (ok) n++; });
+    none.hidden = n > 0; kb.querySelector('.kb-row.snip').scrollLeft = 0;
+  };
+  const clearSearch = () => { if (q.value){ q.value = ''; filter(); } };
+  q.addEventListener('input', filter);
+  q.addEventListener('keydown', e => {
+    if (e.key === 'Enter'){ e.preventDefault(); const b = snipBtns.find(b => !b.hidden); if (b && q.value.trim()){ edSnippet(ed, +b.dataset.s); clearSearch(); } }
+    if (e.key === 'Escape'){ clearSearch(); ed.focus(); }
+  });
+  // Tapping a key must not take focus from the textarea, or the phone keyboard closes.
+  // Mouse: cancel mousedown. Touch: act on touchend (only for a tap, not a horizontal scroll) and cancel it.
+  let t0 = null;
+  kb.addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
+  kb.addEventListener('touchstart', e => { const p = e.touches[0]; t0 = {x:p.clientX, y:p.clientY}; }, {passive:true});
+  kb.addEventListener('touchend', e => {
+    const btn = e.target.closest('button'); if (!btn || !t0) return;
+    const p = e.changedTouches[0];
+    const moved = Math.abs(p.clientX - t0.x) > 10 || Math.abs(p.clientY - t0.y) > 10;
+    t0 = null; if (moved) return;
+    e.preventDefault(); act(btn);
+  });
+  kb.addEventListener('click', e => { const btn = e.target.closest('button'); if (btn) act(btn); });
 }
 
 /* order task */
