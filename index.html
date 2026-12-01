@@ -1,6 +1,119 @@
 <!doctype html>
+<html lang="ru">
+<head>
 <meta charset="utf-8">
-<title>Курс к стажировке во фронтенд</title>
-<meta http-equiv="refresh" content="0; url=course.html">
-<link rel="manifest" href="manifest.webmanifest">
-<a href="course.html">Открыть курс</a>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Курсы к стажировке</title>
+<meta name="description" content="Выбери курс подготовки к стажировке: фронтенд или бэкенд.">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#F3F5F2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1411" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#F3F5F2; --surface:#FFFFFF; --surface-2:#E8EEE7; --fg:#16201B; --muted:#5A695F; --line:#D3DCD3;
+  --accent:#16794A; --accent-fg:#FFFFFF; --accent-soft:#DCEFE3;
+  --tag:#F5C842; --tag-fg:#2A2205;
+  --f-display:'Unbounded','Golos Text',system-ui,sans-serif;
+  --f-body:'Golos Text',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --f-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1411; --surface:#151D19; --surface-2:#1D2822; --fg:#E3EBE5; --muted:#93A399; --line:#2B3730;
+  --accent:#4CC38A; --accent-fg:#06140D; --accent-soft:#183327; --tag:#E9BE3A; --tag-fg:#1E1803; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1411; --surface:#151D19; --surface-2:#1D2822; --fg:#E3EBE5; --muted:#93A399; --line:#2B3730;
+  --accent:#4CC38A; --accent-fg:#06140D; --accent-soft:#183327; --tag:#E9BE3A; --tag-fg:#1E1803; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--f-body);-webkit-font-smoothing:antialiased}
+h1,h2{font-family:var(--f-display);font-weight:700;line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:clamp(1.7rem,4.4vw,2.6rem)} h2{font-size:1.3rem}
+p{margin:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.eyebrow{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+
+main{max-width:920px;margin:0 auto;padding:max(48px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 64px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:32px}
+.head{display:flex;flex-direction:column;gap:12px}
+.lead{font-size:1.08rem;color:var(--muted);max-width:60ch}
+
+.courses{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.course{display:flex;flex-direction:column;gap:16px;padding:22px;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--fg);text-decoration:none;transition:border-color .15s,transform .15s,box-shadow .15s}
+.course:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.course .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.course img{width:56px;height:56px;border-radius:14px;flex:none}
+.tag{display:inline-flex;align-items:center;background:var(--tag);color:var(--tag-fg);padding:5px 12px 5px 18px;font-weight:700;font-size:.8rem;clip-path:polygon(10px 0,100% 0,100% 100%,10px 100%,0 50%);border-radius:0 6px 6px 0;position:relative;line-height:1.2;white-space:nowrap}
+.tag::before{content:"";position:absolute;left:7px;top:50%;width:4px;height:4px;margin-top:-2px;border-radius:50%;background:var(--surface)}
+.course p{color:var(--muted);font-size:.95rem}
+.stack{display:flex;flex-wrap:wrap;gap:6px}
+.stack span{font:600 .76rem/1 var(--f-mono);padding:6px 9px;border-radius:7px;background:var(--surface-2);color:var(--fg)}
+.go{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--accent);color:var(--accent-fg);border-radius:10px;padding:12px 16px;font-weight:700;min-height:46px}
+.course:hover .go{filter:brightness(1.08)}
+.note{font-size:.88rem;color:var(--muted);text-align:center}
+
+@media (max-width:560px){
+  body{font-size:15.5px}
+  main{padding-top:max(28px,env(safe-area-inset-top,0px));gap:24px}
+  .course{padding:18px}
+}
+@media (hover:none){.course:hover{transform:none;box-shadow:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="head">
+    <span class="eyebrow">Подготовка к стажировке</span>
+    <h1>Выбери направление</h1>
+    <p class="lead">Три курса в одном стиле: теория, квизы с разбором, тренировка на понимание, задачи с автопроверкой и вопросы с собеседований. Прогресс у каждого курса свой, переключаться можно в любой момент.</p>
+  </div>
+
+  <div class="courses">
+    <a class="course" href="course.html" data-key="fe-intern-course-v1">
+      <div class="top"><img src="icons/icon-192.png" alt="" width="56" height="56"><span class="tag" data-status>10 модулей</span></div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <h2>Фронтенд</h2>
+        <p>Команда конструктора промо-страниц: вёрстка под три бренда, React-компоненты и песочница конструктора.</p>
+      </div>
+      <div class="stack"><span>HTML/CSS</span><span>JavaScript</span><span>React</span><span>TypeScript</span><span>Git</span></div>
+      <span class="go" data-go>Начать курс →</span>
+    </a>
+    <a class="course" href="backend-course/course.html" data-key="be-intern-course-v1">
+      <div class="top"><img src="backend-course/icons/icon-192.png" alt="" width="56" height="56"><span class="tag" data-status>11 модулей</span></div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <h2>Бэкенд</h2>
+        <p>Команда BDUI-сервиса: API конфигураций интерфейса, базы данных, задачи на Python прямо в браузере и песочница BDUI-сервера.</p>
+      </div>
+      <div class="stack"><span>Python</span><span>Go</span><span>REST API</span><span>PostgreSQL</span><span>MongoDB</span></div>
+      <span class="go" data-go>Начать курс →</span>
+    </a>
+    <a class="course" href="go-course/course.html" data-key="go-intern-course-v1">
+      <div class="top"><img src="go-course/icons/icon-192.png" alt="" width="56" height="56"><span class="tag" data-status>12 модулей</span></div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <h2>Бэкенд на Go</h2>
+        <p>Go-сервисы на стеке команды: конкурентность, базы, кэш, брокер сообщений и микросервисы. Практика как на код-ревью и песочница Kafka.</p>
+      </div>
+      <div class="stack"><span>Go</span><span>PostgreSQL</span><span>Redis</span><span>Kafka</span><span>gRPC</span></div>
+      <span class="go" data-go>Начать курс →</span>
+    </a>
+  </div>
+
+  <p class="note">Каждый курс можно установить на телефон как отдельное приложение — подсказка появится на его главной странице.</p>
+</main>
+<script>
+// the courses show a "← Все курсы" link only when they were opened from this page's site
+try { localStorage.setItem('courses-hub', '1'); } catch (e) {}
+// a course that already has progress gets "Продолжить" and the date of the last save
+document.querySelectorAll('.course').forEach(card => {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(card.dataset.key) || 'null'); } catch (e) {}
+  if (!saved || !saved.savedAt) return;
+  card.querySelector('[data-go]').textContent = 'Продолжить →';
+  card.querySelector('[data-status]').textContent = 'был ' + new Date(saved.savedAt).toLocaleDateString('ru-RU', {day: 'numeric', month: 'short'});
+});
+</script>
+</body>
+</html>
