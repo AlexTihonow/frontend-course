@@ -402,6 +402,7 @@ code,pre,pre *,.editor,.chip,.test .m{font-variant-ligatures:none;font-feature-s
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="rail-foot">
+      <a class="linkbtn" id="hubLink" href="../index.html" hidden>← Все курсы</a>
       <span id="railFile">Прогресс хранится в браузере. Файл можно подключить на странице «Обзор».</span>
       <button class="linkbtn" id="reset">Сбросить прогресс</button>
       <span id="resetConfirm" hidden><button class="linkbtn" id="resetYes">Да, стереть всё</button> <button class="linkbtn" id="resetNo" style="margin-left:12px">Отмена</button></span>
@@ -2510,6 +2511,8 @@ window.addEventListener('hashchange', ()=>{ render(); if (currentRoute()!==lastR
 lastRoute = currentRoute();
 render();
 initFile();
+// shown only when the course is served next to the course chooser (it sets this flag)
+try { if (localStorage.getItem('courses-hub')) $('#hubLink').hidden = false; } catch(e) {}
 
 $('#reset').onclick = () => { $('#resetConfirm').hidden = false; $('#reset').hidden = true; };
 $('#resetNo').onclick = () => { $('#resetConfirm').hidden = true; $('#reset').hidden = false; };
