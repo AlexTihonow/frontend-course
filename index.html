@@ -104,8 +104,6 @@ main{max-width:920px;margin:0 auto;padding:max(48px,env(safe-area-inset-top,0px)
   <p class="note">Каждый курс можно установить на телефон как отдельное приложение — подсказка появится на его главной странице.</p>
 </main>
 <script>
-// the courses show a "← Все курсы" link only when they were opened from this page's site
-try { localStorage.setItem('courses-hub', '1'); } catch (e) {}
 // a course that already has progress gets "Продолжить" and the date of the last save
 document.querySelectorAll('.course').forEach(card => {
   let saved = null;

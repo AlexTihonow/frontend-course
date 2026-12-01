@@ -63,6 +63,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .dot{width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:.7rem;font-weight:700;background:var(--surface-2);color:var(--muted);font-variant-numeric:tabular-nums}
 .dot.full{background:var(--accent);color:var(--accent-fg)}
 .rail-foot{margin-top:auto;font-size:.78rem;color:var(--muted);padding:0 10px;display:flex;flex-direction:column;gap:8px}
+.hub-link{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;padding:7px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--fg);font-size:.85rem;font-weight:600;line-height:1.2;text-decoration:none}
+.hub-link:hover{border-color:var(--accent)}
 .linkbtn{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;font-size:.78rem;text-align:left}
 
 main{padding-block:32px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -410,13 +412,13 @@ code,pre,pre *,.editor,.chip,.test .m{font-variant-ligatures:none;font-feature-s
   </header>
   <div class="scrim" id="scrim"></div>
   <aside class="rail" id="rail" aria-label="Навигация по курсу">
+    <a class="hub-link" href="../index.html">← Все курсы</a>
     <div class="rail-head">
       <div class="brand"><b>Go-стажёр</b><span>Подготовка: Go, PostgreSQL, Redis, Kafka, gRPC</span></div>
       <button class="icon-btn rail-close" id="menuClose" aria-label="Закрыть меню"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="rail-foot">
-      <a class="linkbtn" id="hubLink" href="../index.html" hidden>← Все курсы</a>
       <span id="railFile">Прогресс хранится в браузере. Файл можно подключить на странице «Обзор».</span>
       <button class="linkbtn" id="reset">Сбросить прогресс</button>
       <span id="resetConfirm" hidden><button class="linkbtn" id="resetYes">Да, стереть всё</button> <button class="linkbtn" id="resetNo" style="margin-left:12px">Отмена</button></span>
@@ -2185,7 +2187,7 @@ const CHECKLIST = [
 ];
 
 /* ---------- state ---------- */
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.0.1';
 const KEY = 'go-intern-course-v1';
 let S = {read:{}, quiz:{}, task:{}, code:{}, check:{}, notes:{}};
 try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch(e) {}
@@ -2410,6 +2412,7 @@ function viewHome(){
   return `
   <div class="hero">
     <div style="display:flex;flex-direction:column;gap:12px">
+      <a class="hub-link" href="../index.html">← Все курсы</a>
       <span class="eyebrow">Стажировка, бэкенд на Go</span>
       <h1>Готовимся к стажировке Go-разработчиком</h1>
       <p class="lead">Курс собран по тексту вакансии: Go, PostgreSQL, Redis, Kafka и gRPC, архитектура от монолита до микросервисов, тесты, чистый код и код-ревью. В каждом модуле теория, квиз с разбором, тренировка на понимание терминов, практика и вопросы с собеседований. Практика — как на ревью: найди баг, предскажи вывод, собери код из строк.</p>
@@ -2935,8 +2938,6 @@ window.addEventListener('hashchange', ()=>{ render(); if (currentRoute()!==lastR
 lastRoute = currentRoute();
 render();
 initFile();
-// shown only when the course is served next to the course chooser (it sets this flag)
-try { if (localStorage.getItem('courses-hub')) $('#hubLink').hidden = false; } catch(e) {}
 
 $('#reset').onclick = () => { $('#resetConfirm').hidden = false; $('#reset').hidden = true; };
 $('#resetNo').onclick = () => { $('#resetConfirm').hidden = true; $('#reset').hidden = false; };
