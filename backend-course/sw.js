@@ -2,7 +2,7 @@
    The page itself: network first (fresh when online), cache when offline.
    Icons, Google Fonts and Pyodide (Python for the code tasks): cache first.
    Bump VERSION when you change the list of core files. */
-const VERSION = 'v1';
+const VERSION = 'v3';
 const CACHE = 'be-course-' + VERSION;
 const CORE = [
   './',

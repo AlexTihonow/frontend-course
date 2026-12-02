@@ -2,7 +2,7 @@
    The page itself: network first (fresh when online), cache when offline.
    Icons, Google Fonts and sql.js (SQLite for the SQL trainer): cache first.
    Bump VERSION when you change the list of core files. */
-const VERSION = 'v1';
+const VERSION = 'v3';
 const CACHE = 'an-course-' + VERSION;
 const CORE = [
   './',

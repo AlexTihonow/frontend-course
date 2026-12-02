@@ -6,7 +6,7 @@
 <link rel="icon" type="image/png" href="icons/favicon-64.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#151D19" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#16191E" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -17,22 +17,22 @@
 <style>
 /* Layout: app-shell — sticky module rail on the left, reading column on the right; rail becomes a horizontal strip on phones. Price-tag badges carry readiness. */
 :root{
-  --bg:#F3F5F2; --surface:#FFFFFF; --surface-2:#E8EEE7; --fg:#16201B; --muted:#5A695F; --line:#D3DCD3;
-  --accent:#16794A; --accent-fg:#FFFFFF; --accent-soft:#DCEFE3;
-  --tag:#F5C842; --tag-fg:#2A2205; --ok:#1E8A4C; --bad:#C2412D; --bad-soft:#FBE4DF; --code-bg:#EDF2EB;
-  --f-display:'Unbounded','Golos Text',system-ui,sans-serif;
+  --bg:#F4F5F7; --surface:#FFFFFF; --surface-2:#ECEEF1; --fg:#14171C; --muted:#5B6270; --line:#DADDE3;
+  --accent:#2563C9; --accent-fg:#FFFFFF; --accent-soft:#ECE6FD; --brand:#2563C9;
+  --tag:#2563C9; --tag-fg:#FFFFFF; --ok:#1E7A45; --bad:#B8361F; --bad-soft:#F9E3DE; --code-bg:#F0F2F5;
+  --f-display:'Golos Text',system-ui,sans-serif;
   --f-body:'Golos Text',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   --f-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
   --r:10px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0E1411; --surface:#151D19; --surface-2:#1D2822; --fg:#E3EBE5; --muted:#93A399; --line:#2B3730;
-  --accent:#4CC38A; --accent-fg:#06140D; --accent-soft:#183327;
-  --tag:#E9BE3A; --tag-fg:#1E1803; --ok:#4CC38A; --bad:#F07A63; --bad-soft:#3A1E18; --code-bg:#101814; color-scheme:dark}}
+  --bg:#0F1114; --surface:#16191E; --surface-2:#1F232A; --fg:#E6E8EC; --muted:#9AA1AD; --line:#2C313A;
+  --accent:#7FAEFF; --accent-fg:#04152E; --accent-soft:#2A2140;
+  --tag:#7FAEFF; --tag-fg:#04152E; --ok:#4CC38A; --bad:#F07A63; --bad-soft:#3A1E18; --code-bg:#121519; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0E1411; --surface:#151D19; --surface-2:#1D2822; --fg:#E3EBE5; --muted:#93A399; --line:#2B3730;
-  --accent:#4CC38A; --accent-fg:#06140D; --accent-soft:#183327;
-  --tag:#E9BE3A; --tag-fg:#1E1803; --ok:#4CC38A; --bad:#F07A63; --bad-soft:#3A1E18; --code-bg:#101814; color-scheme:dark}
+  --bg:#0F1114; --surface:#16191E; --surface-2:#1F232A; --fg:#E6E8EC; --muted:#9AA1AD; --line:#2C313A;
+  --accent:#7FAEFF; --accent-fg:#04152E; --accent-soft:#2A2140;
+  --tag:#7FAEFF; --tag-fg:#04152E; --ok:#4CC38A; --bad:#F07A63; --bad-soft:#3A1E18; --code-bg:#121519; color-scheme:dark}
 
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font:16px/1.6 var(--f-body);-webkit-font-smoothing:antialiased}
@@ -402,6 +402,22 @@ pre.cmp-out{background:#0F1A14;color:#CFE8D8;border-color:#0F1A14}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 /* JetBrains Mono draws => != >= as arrow ligatures: show code exactly as typed */
 code,pre,pre *,.editor,.chip,.test .m{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+
+/* ---- strict course theme: neutral ground, one course colour, small radii ---- */
+.brand{flex-direction:row;align-items:center;gap:12px}
+.brand .mark{width:40px;height:40px;border-radius:5px;background:var(--brand);color:#FFFFFF;display:grid;place-items:center;flex:none}
+.brand .mark svg{width:22px;height:22px}
+.brand .txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.brand .txt b{font-family:var(--f-body);font-weight:700}
+.rail{border-top:4px solid var(--brand)}
+.nav a,.hub-link,.btn,.linkbtn{border-radius:5px}
+.panel,.mod-card,.opt{border-radius:6px}
+.week{border-radius:0 0 6px 6px}
+.callout{border-radius:0 6px 6px 0}
+.pill{border-radius:3px}
+.tag{clip-path:none;border-radius:4px;padding:6px 12px}
+.tag::before{display:none}
+.ready .tag{padding:10px 16px}
 </style>
 
 <div class="shell">
@@ -414,7 +430,7 @@ code,pre,pre *,.editor,.chip,.test .m{font-variant-ligatures:none;font-feature-s
   <aside class="rail" id="rail" aria-label="Навигация по курсу">
     <a class="hub-link" href="../index.html">← Все курсы</a>
     <div class="rail-head">
-      <div class="brand"><b>Бэкенд-стажёр</b><span>Подготовка: Python, Go, SQL, MongoDB, API</span></div>
+      <div class="brand"><span class="mark"><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><rect x="4" y="4.5" width="24" height="6.5"/><rect x="4" y="12.75" width="24" height="6.5"/><rect x="4" y="21" width="24" height="6.5"/><path d="M8.5 7.75h3M8.5 16h3M8.5 24.25h3"/></svg></span><span class="txt"><b>Бэкенд-стажёр</b><span>Подготовка: Python, Go, SQL, MongoDB, API</span></span></div>
       <button class="icon-btn rail-close" id="menuClose" aria-label="Закрыть меню"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <nav class="nav" id="nav"></nav>

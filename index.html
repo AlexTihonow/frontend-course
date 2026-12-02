@@ -7,110 +7,136 @@
 <meta name="description" content="Выбери курс подготовки к стажировке: фронтенд или бэкенд.">
 <link rel="icon" type="image/png" href="icons/favicon-64.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="theme-color" content="#F3F5F2" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0E1411" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F4F5F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1114" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
 :root{
-  --bg:#F3F5F2; --surface:#FFFFFF; --surface-2:#E8EEE7; --fg:#16201B; --muted:#5A695F; --line:#D3DCD3;
-  --accent:#16794A; --accent-fg:#FFFFFF; --accent-soft:#DCEFE3;
-  --tag:#F5C842; --tag-fg:#2A2205;
-  --f-display:'Unbounded','Golos Text',system-ui,sans-serif;
+  --bg:#F4F5F7; --surface:#FFFFFF; --surface-2:#ECEEF1; --fg:#14171C; --muted:#5B6270; --line:#DADDE3; --line-2:#C9CDD5;
   --f-body:'Golos Text',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   --f-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0E1411; --surface:#151D19; --surface-2:#1D2822; --fg:#E3EBE5; --muted:#93A399; --line:#2B3730;
-  --accent:#4CC38A; --accent-fg:#06140D; --accent-soft:#183327; --tag:#E9BE3A; --tag-fg:#1E1803; color-scheme:dark}}
+  --bg:#0F1114; --surface:#16191E; --surface-2:#1F232A; --fg:#E6E8EC; --muted:#9AA1AD; --line:#2C313A; --line-2:#3A404B; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0E1411; --surface:#151D19; --surface-2:#1D2822; --fg:#E3EBE5; --muted:#93A399; --line:#2B3730;
-  --accent:#4CC38A; --accent-fg:#06140D; --accent-soft:#183327; --tag:#E9BE3A; --tag-fg:#1E1803; color-scheme:dark}
+  --bg:#0F1114; --surface:#16191E; --surface-2:#1F232A; --fg:#E6E8EC; --muted:#9AA1AD; --line:#2C313A; --line-2:#3A404B; color-scheme:dark}
 
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--f-body);-webkit-font-smoothing:antialiased}
-h1,h2{font-family:var(--f-display);font-weight:700;line-height:1.2;text-wrap:balance;margin:0}
-h1{font-size:clamp(1.7rem,4.4vw,2.6rem)} h2{font-size:1.3rem}
+h1,h2{font-weight:700;line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:clamp(1.8rem,4.2vw,2.5rem);letter-spacing:-.01em} h2{font-size:1.35rem}
 p{margin:0}
-:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.eyebrow{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+.eyebrow{font:600 .75rem/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 
-main{max-width:920px;margin:0 auto;padding:max(48px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 64px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:32px}
-.head{display:flex;flex-direction:column;gap:12px}
-.lead{font-size:1.08rem;color:var(--muted);max-width:60ch}
+main{max-width:1040px;margin:0 auto;padding:max(56px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 64px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:36px}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.intro{display:flex;flex-direction:column;gap:12px;flex:1 1 520px;min-width:0}
+.lead{font-size:1.06rem;color:var(--muted);max-width:62ch}
 
-.courses{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
-.course{display:flex;flex-direction:column;gap:16px;padding:22px;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--fg);text-decoration:none;transition:border-color .15s,transform .15s,box-shadow .15s}
-.course:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.08)}
-.course .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.course img{width:56px;height:56px;border-radius:14px;flex:none}
-.tag{display:inline-flex;align-items:center;background:var(--tag);color:var(--tag-fg);padding:5px 12px 5px 18px;font-weight:700;font-size:.8rem;clip-path:polygon(10px 0,100% 0,100% 100%,10px 100%,0 50%);border-radius:0 6px 6px 0;position:relative;line-height:1.2;white-space:nowrap}
-.tag::before{content:"";position:absolute;left:7px;top:50%;width:4px;height:4px;margin-top:-2px;border-radius:50%;background:var(--surface)}
-.course p{color:var(--muted);font-size:.95rem}
+/* ---- carousel ---- */
+.shelf{display:flex;flex-direction:column;gap:14px}
+.courses{
+  display:grid;grid-auto-flow:column;gap:16px;
+  grid-auto-columns:calc((100% - 32px) / 2.4);
+  overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-behavior:smooth;
+  padding:2px 2px 6px;margin:-2px -2px -6px;scrollbar-width:none;
+}
+.courses::-webkit-scrollbar{display:none}
+.dots{display:flex;justify-content:center;gap:6px}
+.dots button{width:8px;height:8px;padding:0;border:0;border-radius:2px;background:var(--line-2);cursor:pointer;transition:width .2s,background .2s}
+.dots button[aria-current="true"]{width:22px;background:var(--fg)}
+
+/* ---- course card: one colour per course ---- */
+.course{
+  scroll-snap-align:start;display:flex;flex-direction:column;gap:18px;min-width:0;
+  padding:24px;background:var(--surface);color:var(--fg);text-decoration:none;
+  border:1px solid var(--line);border-top:4px solid var(--c);border-radius:4px;
+  transition:border-color .15s;
+}
+.course:hover{border-color:var(--c)}
+.course:focus-visible{outline-color:var(--c)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{width:56px;height:56px;border-radius:6px;flex:none;display:grid;place-items:center;background:var(--brand);color:#FFFFFF}
+.logo svg{width:30px;height:30px}
+.meta{font:600 .75rem/1 var(--f-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.course .txt{display:flex;flex-direction:column;gap:8px}
+.course p{color:var(--muted);font-size:.95rem;line-height:1.55}
 .stack{display:flex;flex-wrap:wrap;gap:6px}
-.stack span{font:600 .76rem/1 var(--f-mono);padding:6px 9px;border-radius:7px;background:var(--surface-2);color:var(--fg)}
-.go{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--accent);color:var(--accent-fg);border-radius:10px;padding:12px 16px;font-weight:700;min-height:46px}
-.course:hover .go{filter:brightness(1.08)}
+.stack span{font:600 .75rem/1 var(--f-mono);padding:7px 9px;border-radius:3px;background:var(--s);color:var(--c)}
+.go{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;padding:0 18px;border-radius:4px;background:var(--c);color:var(--c-fg);font-weight:600}
+.go svg{width:18px;height:18px;flex:none;transition:transform .18s}
+.course:hover .go svg{transform:translateX(3px)}
+
+.c-fe{--brand:#C4340F;--c:#C4340F;--c-fg:#FFFFFF;--s:#FEE8E0}
+.c-be{--brand:#2563C9;--c:#2563C9;--c-fg:#FFFFFF;--s:#ECE6FD}
+.c-go{--brand:#00729A;--c:#00729A;--c-fg:#FFFFFF;--s:#D4F3FB}
+.c-an{--brand:#C4087A;--c:#C4087A;--c-fg:#FFFFFF;--s:#FCE0EF}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .c-fe{--c:#FF8A66;--c-fg:#2A0A02;--s:#3B1D14}
+  :root:not([data-theme="light"]) .c-be{--c:#7FAEFF;--c-fg:#04152E;--s:#2A2140}
+  :root:not([data-theme="light"]) .c-go{--c:#4FD3F5;--c-fg:#03222B;--s:#10313A}
+  :root:not([data-theme="light"]) .c-an{--c:#FF7AC2;--c-fg:#33001C;--s:#3A1830}
+}
+:root[data-theme="dark"] .c-fe{--c:#FF8A66;--c-fg:#2A0A02;--s:#3B1D14}
+:root[data-theme="dark"] .c-be{--c:#7FAEFF;--c-fg:#04152E;--s:#2A2140}
+:root[data-theme="dark"] .c-go{--c:#4FD3F5;--c-fg:#03222B;--s:#10313A}
+:root[data-theme="dark"] .c-an{--c:#FF7AC2;--c-fg:#33001C;--s:#3A1830}
 .note{font-size:.88rem;color:var(--muted);text-align:center}
 
 @media (max-width:560px){
   body{font-size:15.5px}
-  main{padding-top:max(28px,env(safe-area-inset-top,0px));gap:24px}
+  main{padding-top:max(32px,env(safe-area-inset-top,0px));gap:24px}
   .course{padding:18px}
+  .courses{grid-auto-columns:86%;margin:-2px -16px -6px;padding:2px 16px 6px;scroll-padding:0 16px}
 }
-@media (hover:none){.course:hover{transform:none;box-shadow:none}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (min-width:561px) and (max-width:760px){.courses{grid-auto-columns:calc((100% - 16px) / 1.4)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.courses{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 <main>
   <div class="head">
-    <span class="eyebrow">Подготовка к стажировке</span>
-    <h1>Выбери направление</h1>
-    <p class="lead">Четыре курса в одном стиле: теория, квизы с разбором, тренировка на понимание, задачи с автопроверкой и вопросы с собеседований. Прогресс у каждого курса свой, переключаться можно в любой момент.</p>
+    <div class="intro">
+      <span class="eyebrow">Подготовка к стажировке</span>
+      <h1>Выбери направление</h1>
+      <p class="lead">Четыре курса в одном стиле: теория, квизы с разбором, тренировка на понимание, задачи с автопроверкой и вопросы с собеседований. Прогресс у каждого курса свой, переключаться можно в любой момент.</p>
+    </div>
   </div>
 
-  <div class="courses">
-    <a class="course" href="course.html" data-key="fe-intern-course-v1">
-      <div class="top"><img src="icons/icon-192.png" alt="" width="56" height="56"><span class="tag" data-status>10 модулей</span></div>
-      <div style="display:flex;flex-direction:column;gap:8px">
-        <h2>Фронтенд</h2>
-        <p>Команда конструктора промо-страниц: вёрстка под три бренда, React-компоненты и песочница конструктора.</p>
-      </div>
+  <section class="shelf" aria-label="Курсы">
+  <div class="courses" tabindex="-1">
+    <a class="course c-fe" href="course.html" data-key="fe-intern-course-v1">
+      <div class="top"><span class="logo"><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter"><path d="M10 9l-7 7 7 7"/><path d="M22 9l7 7-7 7"/><path d="M18.5 6l-5 20"/></svg></span><span class="meta" data-status>10 модулей</span></div>
+      <div class="txt"><h2>Фронтенд</h2><p>Команда конструктора промо-страниц: вёрстка под три бренда, React-компоненты и песочница конструктора.</p></div>
       <div class="stack"><span>HTML/CSS</span><span>JavaScript</span><span>React</span><span>TypeScript</span><span>Git</span></div>
-      <span class="go" data-go>Начать курс →</span>
+      <span class="go"><span data-go>Начать курс</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
     </a>
-    <a class="course" href="backend-course/course.html" data-key="be-intern-course-v1">
-      <div class="top"><img src="backend-course/icons/icon-192.png" alt="" width="56" height="56"><span class="tag" data-status>11 модулей</span></div>
-      <div style="display:flex;flex-direction:column;gap:8px">
-        <h2>Бэкенд</h2>
-        <p>Команда BDUI-сервиса: API конфигураций интерфейса, базы данных, задачи на Python прямо в браузере и песочница BDUI-сервера.</p>
-      </div>
+    <a class="course c-be" href="backend-course/course.html" data-key="be-intern-course-v1">
+      <div class="top"><span class="logo"><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><rect x="4" y="4.5" width="24" height="6.5"/><rect x="4" y="12.75" width="24" height="6.5"/><rect x="4" y="21" width="24" height="6.5"/><path d="M8.5 7.75h3M8.5 16h3M8.5 24.25h3"/></svg></span><span class="meta" data-status>11 модулей</span></div>
+      <div class="txt"><h2>Бэкенд</h2><p>Команда BDUI-сервиса: API конфигураций интерфейса, базы данных, задачи на Python прямо в браузере и песочница BDUI-сервера.</p></div>
       <div class="stack"><span>Python</span><span>Go</span><span>REST API</span><span>PostgreSQL</span><span>MongoDB</span></div>
-      <span class="go" data-go>Начать курс →</span>
+      <span class="go"><span data-go>Начать курс</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
     </a>
-    <a class="course" href="go-course/course.html" data-key="go-intern-course-v1">
-      <div class="top"><img src="go-course/icons/icon-192.png" alt="" width="56" height="56"><span class="tag" data-status>12 модулей</span></div>
-      <div style="display:flex;flex-direction:column;gap:8px">
-        <h2>Бэкенд на Go</h2>
-        <p>Go-сервисы на стеке команды: конкурентность, базы, кэш, брокер сообщений и микросервисы. Практика как на код-ревью и песочница Kafka.</p>
-      </div>
+    <a class="course c-go" href="go-course/course.html" data-key="go-intern-course-v1">
+      <div class="top"><span class="logo"><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 8h8l6 8"/><path d="M3 16h14"/><path d="M3 24h8l6-8"/><path d="M17 16h11"/><path d="M23 11l5 5-5 5"/></svg></span><span class="meta" data-status>12 модулей</span></div>
+      <div class="txt"><h2>Бэкенд на Go</h2><p>Go-сервисы на стеке команды: конкурентность, базы, кэш, брокер сообщений и микросервисы. Практика как на код-ревью и песочница Kafka.</p></div>
       <div class="stack"><span>Go</span><span>PostgreSQL</span><span>Redis</span><span>Kafka</span><span>gRPC</span></div>
-      <span class="go" data-go>Начать курс →</span>
+      <span class="go"><span data-go>Начать курс</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
     </a>
-    <a class="course" href="analyst-course/course.html" data-key="an-intern-course-v1">
-      <div class="top"><img src="analyst-course/icons/icon-192.png" alt="" width="56" height="56"><span class="tag" data-status>10 модулей</span></div>
-      <div style="display:flex;flex-direction:column;gap:8px">
-        <h2>Аналитик данных</h2>
-        <p>SQL с оконными функциями, Vertica и ClickHouse, Pandas, Excel, графики и презентации. Настоящий SQL-тренажёр прямо в браузере.</p>
-      </div>
+    <a class="course c-an" href="analyst-course/course.html" data-key="an-intern-course-v1">
+      <div class="top"><span class="logo"><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><path d="M4 28h24"/><path d="M8 23v-5"/><path d="M14 23V11"/><path d="M20 23v-8"/><path d="M26 23V5"/></svg></span><span class="meta" data-status>10 модулей</span></div>
+      <div class="txt"><h2>Аналитик данных</h2><p>SQL с оконными функциями, Vertica и ClickHouse, Pandas, Excel, графики и презентации. Настоящий SQL-тренажёр прямо в браузере.</p></div>
       <div class="stack"><span>SQL</span><span>ClickHouse</span><span>Pandas</span><span>Excel</span><span>PowerPoint</span></div>
-      <span class="go" data-go>Начать курс →</span>
+      <span class="go"><span data-go>Начать курс</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
     </a>
   </div>
+  <div class="dots" role="group" aria-label="Перейти к курсу"></div>
+  </section>
 
-  <p class="note">Каждый курс можно установить на телефон как отдельное приложение — подсказка появится на его главной странице.</p>
+  <p class="note">Каждый курс можно установить на телефон как отдельное приложение. Подсказка появится на его главной странице.</p>
 </main>
 <script>
 // a course that already has progress gets "Продолжить" and the date of the last save
@@ -118,9 +144,35 @@ document.querySelectorAll('.course').forEach(card => {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(card.dataset.key) || 'null'); } catch (e) {}
   if (!saved || !saved.savedAt) return;
-  card.querySelector('[data-go]').textContent = 'Продолжить →';
+  card.querySelector('[data-go]').textContent = 'Продолжить';
   card.querySelector('[data-status]').textContent = 'был ' + new Date(saved.savedAt).toLocaleDateString('ru-RU', {day: 'numeric', month: 'short'});
 });
+
+// carousel: dots
+(() => {
+  const track = document.querySelector('.courses');
+  const cards = [...track.children];
+  const dots = document.querySelector('.dots');
+  cards.forEach((c, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-label', c.querySelector('h2').textContent);
+    b.onclick = () => track.scrollTo({left: c.offsetLeft - track.firstElementChild.offsetLeft});
+    dots.append(b);
+  });
+  const step = () => cards[1].offsetLeft - cards[0].offsetLeft;
+  const update = () => {
+    const max = track.scrollWidth - track.clientWidth - 2;
+    const x = track.scrollLeft;
+    track.classList.toggle('can-l', x > 2);
+    track.classList.toggle('can-r', x < max);
+    const i = x >= max ? cards.length - 1 : Math.round(x / step());
+    [...dots.children].forEach((d, j) => d.setAttribute('aria-current', j === i));
+  };
+  track.addEventListener('scroll', update, {passive: true});
+  addEventListener('resize', update);
+  update();
+})();
 </script>
 </body>
 </html>
