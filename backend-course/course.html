@@ -682,10 +682,10 @@ ETag: "a91f3c"
     {h:'REST: ресурсы и URL', html:`<ul><li>URL называет ресурс существительным во множественном числе: <code>/screens</code>, <code>/screens/main</code>, <code>/screens/main/components/c1</code>.</li><li>Действие задаёт метод, а не путь: не <code>/getScreen</code> и не <code>/deleteComponent?id=1</code>.</li><li>Фильтры, сортировка и пагинация — в query: <code>/components?type=banner&amp;limit=20</code>.</li><li>Версия API в пути (<code>/api/v1</code>) или заголовке. Ломающие изменения — только в новой версии.</li></ul>`,
      code:`
 GET    /api/v1/screens                         список экранов
-POST   /api/v1/screens                         создать экран            → 201
+POST   /api/v1/screens                         создать экран           , 201
 GET    /api/v1/screens/main                    получить экран
 PATCH  /api/v1/screens/main                    частично изменить
-DELETE /api/v1/screens/main                    удалить                  → 204
+DELETE /api/v1/screens/main                    удалить                 , 204
 POST   /api/v1/screens/main/publish            действие, не CRUD: опубликовать черновик`},
     {h:'Методы и идемпотентность', html:`<p><b>Безопасный</b> метод ничего не меняет на сервере. <b>Идемпотентный</b> даёт тот же результат, сколько раз его ни повтори. Это важно для ретраев: идемпотентный запрос можно безопасно повторить после таймаута.</p><ul><li><code>GET</code>, <code>HEAD</code> — безопасные и идемпотентные.</li><li><code>PUT</code> (заменить целиком) и <code>DELETE</code> — идемпотентные.</li><li><code>POST</code> — не идемпотентный: два раза отправил — две записи. Защита — заголовок <code>Idempotency-Key</code>, по которому сервер узнаёт повтор.</li><li><code>PATCH</code> — частичное изменение. Идемпотентность зависит от операции: «поставить title» — да, «прибавить 1» — нет.</li></ul>`},
     {h:'Коды ответа и формат ошибок', html:`<ul><li><code>200</code> OK, <code>201</code> Created (+ заголовок <code>Location</code>), <code>204</code> No Content, <code>304</code> Not Modified.</li><li><code>400</code> невалидный запрос, <code>401</code> не аутентифицирован (нет или плохой токен), <code>403</code> аутентифицирован, но нет прав, <code>404</code> нет ресурса, <code>409</code> конфликт (кто-то уже изменил), <code>422</code> данные не прошли валидацию, <code>429</code> слишком много запросов.</li><li><code>500</code> ошибка у нас, <code>502/503/504</code> проблемы с зависимостью или перегрузка.</li><li>Ошибки отдают в едином формате, чтобы клиент мог их разобрать. Стектрейсы и SQL наружу не показывают.</li></ul>`,
@@ -911,7 +911,7 @@ LEFT JOIN components c ON c.screen_id = s.id AND c.enabled
 GROUP BY s.name
 HAVING count(c.id) < 3
 ORDER BY enabled_components DESC;`},
-    {h:'Логический порядок выполнения запроса', html:`<p>Запрос пишется в одном порядке, а выполняется (логически) в другом: <code>FROM</code> и <code>JOIN</code> → <code>WHERE</code> → <code>GROUP BY</code> → <code>HAVING</code> → <code>SELECT</code> → <code>ORDER BY</code> → <code>LIMIT</code>. Отсюда следствия:</p><ul><li>Псевдоним из <code>SELECT</code> нельзя использовать в <code>WHERE</code> — на этом шаге его ещё нет. А в <code>ORDER BY</code> можно.</li><li>Агрегат в <code>WHERE</code> не написать — для этого есть <code>HAVING</code>.</li></ul>`},
+    {h:'Логический порядок выполнения запроса', html:`<p>Запрос пишется в одном порядке, а выполняется (логически) в другом: <code>FROM</code> и <code>JOIN</code>, <code>WHERE</code>, <code>GROUP BY</code>, <code>HAVING</code>, <code>SELECT</code>, <code>ORDER BY</code>, <code>LIMIT</code>. Отсюда следствия:</p><ul><li>Псевдоним из <code>SELECT</code> нельзя использовать в <code>WHERE</code> — на этом шаге его ещё нет. А в <code>ORDER BY</code> можно.</li><li>Агрегат в <code>WHERE</code> не написать — для этого есть <code>HAVING</code>.</li></ul>`},
     {h:'Транзакции и ACID', html:`<p>Транзакция объединяет несколько изменений в одно целое: либо применятся все, либо ни одно. Публикация экрана — типичный пример: создать новую ревизию, перенести в неё компоненты, пометить её активной.</p><ul><li><b>A</b>tomicity — всё или ничего. <b>C</b>onsistency — ограничения соблюдены. <b>I</b>solation — параллельные транзакции не видят промежуточного состояния друг друга. <b>D</b>urability — после <code>COMMIT</code> данные не потеряются.</li><li>В PostgreSQL по умолчанию уровень изоляции <code>READ COMMITTED</code>.</li><li><code>SELECT ... FOR UPDATE</code> блокирует строку до конца транзакции, чтобы два процесса не изменили её одновременно.</li></ul>`,
      code:`
 BEGIN;
@@ -934,8 +934,8 @@ WHERE props @> '{"action": {"type": "deeplink"}}';
 CREATE INDEX components_props_gin ON components USING gin (props);`}
   ],
   quiz:[
-    {q:'Нужно вывести все экраны, включая те, у которых нет ни одного компонента. Какой JOIN?', opts:['INNER JOIN','LEFT JOIN screens → components','CROSS JOIN','JOIN не нужен'], a:1, why:'INNER JOIN выкинет экраны без компонентов. LEFT JOIN оставит их с NULL в колонках компонентов.'},
-    {q:'Почему не работает SELECT price * qty AS total FROM items WHERE total > 100?', opts:['Нельзя умножать колонки','WHERE выполняется раньше SELECT, псевдонима total там ещё нет','Нужно писать HAVING','Нужны кавычки вокруг total'], a:1, why:'Логический порядок: FROM → WHERE → … → SELECT. Повтори выражение в WHERE или используй подзапрос.'},
+    {q:'Нужно вывести все экраны, включая те, у которых нет ни одного компонента. Какой JOIN?', opts:['INNER JOIN','screens LEFT JOIN components','CROSS JOIN','JOIN не нужен'], a:1, why:'INNER JOIN выкинет экраны без компонентов. LEFT JOIN оставит их с NULL в колонках компонентов.'},
+    {q:'Почему не работает SELECT price * qty AS total FROM items WHERE total > 100?', opts:['Нельзя умножать колонки','WHERE выполняется раньше SELECT, псевдонима total там ещё нет','Нужно писать HAVING','Нужны кавычки вокруг total'], a:1, why:'Логический порядок: FROM, WHERE, …, SELECT. Повтори выражение в WHERE или используй подзапрос.'},
     {q:'Как отфильтровать группы, где больше 5 компонентов?', opts:['WHERE count(*) > 5','HAVING count(*) > 5','LIMIT 5','ORDER BY count(*)'], a:1, why:'Агрегаты фильтруются в HAVING, после группировки.'},
     {q:'Публикация экрана делает три изменения. На втором упала ошибка. Что гарантирует транзакция?', opts:['Первое изменение сохранится','Ни одно изменение не применится','Сохранятся первое и третье','Ничего не гарантирует'], a:1, why:'Атомарность: всё или ничего. После ROLLBACK база выглядит так, будто транзакции не было.'},
     {q:'В каком типе хранить момент публикации?', opts:['text','timestamp без зоны','timestamptz','bigint с текстом зоны'], a:2, why:'timestamptz хранит абсолютный момент времени, и сервисы в разных часовых поясах его не перепутают.'},
@@ -1105,7 +1105,7 @@ banners = db.revisions.find(
      "components.conditions.platforms": {"$in": ["ios"]}},
     {"screen": 1, "revision": 1, "_id": 0},             # проекция: только нужные поля
 ).limit(20)`},
-    {h:'Агрегации', html:`<p>Aggregation pipeline — цепочка стадий, каждая преобразует поток документов. Аналог <code>WHERE</code> → <code>GROUP BY</code> → <code>ORDER BY</code> из SQL, но гибче. <code>$match</code> ставят как можно раньше, чтобы он использовал индекс и уменьшил объём данных.</p>`,
+    {h:'Агрегации', html:`<p>Aggregation pipeline — цепочка стадий, каждая преобразует поток документов. Аналог <code>WHERE</code>, <code>GROUP BY</code>, <code>ORDER BY</code> из SQL, но гибче. <code>$match</code> ставят как можно раньше, чтобы он использовал индекс и уменьшил объём данных.</p>`,
      code:`
 # показы по компонентам за день, топ-5
 db.impressions.aggregate([
@@ -1132,7 +1132,7 @@ db.revisions.update_one(
     {q:'Куда писать события показов компонентов (миллионы в день)?', opts:['В массив внутри документа экрана','В отдельную коллекцию, документ на событие или пачку событий','В поле props','Не хранить'], a:1, why:'Неограниченно растущий массив упрётся в лимит 16 МБ и будет тормозить обновления документа.'},
     {q:'Как найти документы, где у вложенного объекта props поле title равно "Скидки"?', opts:['{"props": "Скидки"}','{"props.title": "Скидки"}','{"title": "Скидки"}','{"$title": "Скидки"}'], a:1, why:'Вложенные поля адресуются через точку.'},
     {q:'Какая стадия агрегации — аналог GROUP BY?', opts:['$match','$group','$project','$sort'], a:1, why:'$group сворачивает документы по ключу _id и считает аккумуляторы ($sum, $avg, $addToSet).'},
-    {q:'Запрос: равенство по screen, сортировка по revision, диапазон по published_at. Порядок полей в индексе по правилу ESR?', opts:['published_at, revision, screen','screen, revision, published_at','revision, screen, published_at','Не важно'], a:1, why:'Equality → Sort → Range: индекс сначала сужает по равенству, затем отдаёт уже отсортированные данные.'},
+    {q:'Запрос: равенство по screen, сортировка по revision, диапазон по published_at. Порядок полей в индексе по правилу ESR?', opts:['published_at, revision, screen','screen, revision, published_at','revision, screen, published_at','Не важно'], a:1, why:'Equality, Sort, Range: индекс сначала сужает по равенству, затем отдаёт уже отсортированные данные.'},
     {q:'Что гарантирует MongoDB без транзакций?', opts:['Атомарность изменения одного документа','Атомарность любых операций в коллекции','Ничего','Атомарность всей базы'], a:0, why:'Все изменения одного update_one применяются целиком. Это повод держать вместе то, что меняется вместе.'}
   ],
   interview:[
@@ -1193,7 +1193,7 @@ def matches(doc, query):
 {
   id:'arch', title:'Архитектура сервиса', short:'Слои, кэш, надёжность, логи, Docker, технические решения', req:false,
   theory:[
-    {h:'Слои приложения', html:`<p>Код сервиса делят на слои, чтобы каждый отвечал за своё и его можно было тестировать отдельно.</p><ul><li><b>Транспорт (handler, router)</b>: разбирает HTTP, валидирует вход, превращает ошибки в статусы. Не знает про SQL.</li><li><b>Сервис (use case)</b>: бизнес-логика — применить условия показа, опубликовать ревизию. Не знает про HTTP.</li><li><b>Репозиторий</b>: доступ к данным. Единственное место, где живут SQL и запросы к MongoDB.</li><li>Зависимости направлены внутрь: handler → service → repository. Поменять PostgreSQL на MongoDB — значит переписать один слой.</li></ul>`,
+    {h:'Слои приложения', html:`<p>Код сервиса делят на слои, чтобы каждый отвечал за своё и его можно было тестировать отдельно.</p><ul><li><b>Транспорт (handler, router)</b>: разбирает HTTP, валидирует вход, превращает ошибки в статусы. Не знает про SQL.</li><li><b>Сервис (use case)</b>: бизнес-логика — применить условия показа, опубликовать ревизию. Не знает про HTTP.</li><li><b>Репозиторий</b>: доступ к данным. Единственное место, где живут SQL и запросы к MongoDB.</li><li>Зависимости направлены внутрь: handler, затем service, затем repository. Поменять PostgreSQL на MongoDB — значит переписать один слой.</li></ul>`,
      code:`
 app/
   api/            # FastAPI-роутеры: screens.py, admin.py
@@ -1357,7 +1357,7 @@ def test_old_client_does_not_get_new_component():
 def test_invalid_version_is_422():
     r = client.get("/api/v1/screens/main", params={"platform": "ios", "app_version": "abc"})
     assert r.status_code == 422`},
-    {h:'Качество кода', html:`<ul><li>Линтеры и форматтеры: <code>ruff</code> и <code>mypy</code> для Python, <code>gofmt</code> и <code>golangci-lint</code> для Go. Запускаются в CI и в pre-commit.</li><li>Coverage — ориентир, а не цель. 100% покрытия без проверок в <code>assert</code> ничего не гарантируют.</li><li>Нашёл баг — сначала напиши тест, который его воспроизводит, потом чини. Баг не вернётся.</li><li>CI на каждый PR: линтер → типы → тесты → сборка образа. Красный CI — не мержим.</li></ul>`}
+    {h:'Качество кода', html:`<ul><li>Линтеры и форматтеры: <code>ruff</code> и <code>mypy</code> для Python, <code>gofmt</code> и <code>golangci-lint</code> для Go. Запускаются в CI и в pre-commit.</li><li>Coverage — ориентир, а не цель. 100% покрытия без проверок в <code>assert</code> ничего не гарантируют.</li><li>Нашёл баг — сначала напиши тест, который его воспроизводит, потом чини. Баг не вернётся.</li><li>CI на каждый PR: линтер, типы, тесты, сборка образа. Красный CI — не мержим.</li></ul>`}
   ],
   quiz:[
     {q:'Что лучше проверять юнит-тестом без базы данных?', opts:['Правильность SQL-запроса','Логику условий показа компонентов','Работу миграций','Подключение к Redis'], a:1, why:'Чистая логика тестируется быстро и изолированно. SQL и миграции проверяют интеграционными тестами с настоящей БД.'},
@@ -1420,7 +1420,7 @@ def override_untouched(fn):
 {
   id:'git', title:'Git, code review и документация', short:'Ветки, PR, ревью, README, OpenAPI, ADR, английский', req:true,
   theory:[
-    {h:'Цикл задачи в команде', html:`<p>Взял задачу из трекера → ветка от свежей <code>main</code> → небольшие осмысленные коммиты → Pull Request (или Merge Request в GitLab) → CI и ревью → merge → деплой. В бэкенде в PR часто есть миграция, и её проверяют особенно внимательно.</p>`,
+    {h:'Цикл задачи в команде', html:`<p>Взял задачу из трекера, ветка от свежей <code>main</code>, небольшие осмысленные коммиты, Pull Request (или Merge Request в GitLab), CI и ревью, merge, деплой. В бэкенде в PR часто есть миграция, и её проверяют особенно внимательно.</p>`,
      code:`
 git switch main && git pull
 git switch -c feature/BDUI-123-min-version-filter
@@ -1470,9 +1470,9 @@ git push -u origin feature/BDUI-123-min-version-filter`},
 {
   id:'interview', title:'Собеседование и портфолио', short:'Рассказ о проектах, live coding, мини-проектирование', req:true,
   theory:[
-    {h:'Как обычно проходит отбор', html:`<p>Анкета и резюме → тест или тестовое задание → техническое интервью (теория, live coding, иногда разбор SQL или мини-проектирование) → встреча с командой. Конкретные этапы уточняй у рекрутера, это нормальный вопрос.</p>`},
+    {h:'Как обычно проходит отбор', html:`<p>Анкета и резюме, тест или тестовое задание, техническое интервью (теория, live coding, иногда разбор SQL или мини-проектирование), встреча с командой. Конкретные этапы уточняй у рекрутера, это нормальный вопрос.</p>`},
     {h:'Портфолио под эту вакансию', html:`<p>В вакансии: Python или Go, PostgreSQL и MongoDB, REST API, тесты, документация. Твой pet-проект должен показывать именно это:</p><ul><li>Один сильный бэкенд-проект лучше пяти учебных «to-do». Идеально — проект из раздела «Проект для портфолио».</li><li>REST API с документацией OpenAPI, база с миграциями, тесты, Docker Compose для запуска одной командой.</li><li>README: задача, архитектура (можно схему), как запустить, примеры запросов через <code>curl</code>, что бы ты улучшил.</li><li>Аккуратная история коммитов, CI с тестами и линтером на GitHub Actions.</li><li>Если пишешь на Python, добавь небольшой сервис на Go. Это прямой ответ на «готовность развиваться в обоих языках».</li></ul>`},
-    {h:'Рассказ о себе за 60 секунд', html:`<p>Кто ты и что изучаешь → что уже сделал (1–2 проекта с конкретикой) → почему именно эта команда → чего хочешь на стажировке.</p><div class="callout">«Я изучаю бэкенд около года, пишу на Python, последние два месяца разбираюсь с Go. Мой главный проект — сервис конфигураций экранов: FastAPI, PostgreSQL с миграциями, MongoDB для журнала публикаций, 40 тестов и запуск через Docker Compose. Самое интересное было сравнение версий клиентов и кэш с инвалидацией при публикации. Мне близка идея BDUI: бэкенд прямо управляет тем, что видят пользователи. На стажировке хочу научиться работать с нагруженным сервисом и проходить настоящее code review.»</div>`},
+    {h:'Рассказ о себе за 60 секунд', html:`<p>Кто ты и что изучаешь, что уже сделал (1–2 проекта с конкретикой), почему именно эта команда, чего хочешь на стажировке.</p><div class="callout">«Я изучаю бэкенд около года, пишу на Python, последние два месяца разбираюсь с Go. Мой главный проект — сервис конфигураций экранов: FastAPI, PostgreSQL с миграциями, MongoDB для журнала публикаций, 40 тестов и запуск через Docker Compose. Самое интересное было сравнение версий клиентов и кэш с инвалидацией при публикации. Мне близка идея BDUI: бэкенд прямо управляет тем, что видят пользователи. На стажировке хочу научиться работать с нагруженным сервисом и проходить настоящее code review.»</div>`},
     {h:'Метод STAR', html:`<p><b>S</b>ituation — контекст, <b>T</b>ask — что нужно было сделать, <b>A</b>ction — что сделал именно ты, <b>R</b>esult — результат, лучше с цифрой. Подготовь 3 истории: сложный баг, быстрое изучение новой технологии, ситуация с фидбеком или разногласием.</p>`},
     {h:'Live coding', html:`<ul><li>Повтори задачу своими словами, уточни входные данные и граничные случаи: пустой список, дубликаты, <code>None</code>.</li><li>Думай вслух. Начни с простого рабочего решения, назови его сложность, потом улучшай.</li><li>Знай базу: словарь и множество для поиска за O(1), сортировка O(n log n), два указателя, подсчёт частот.</li><li>Проверь решение на примере руками. Застрял — скажи, что пробуешь.</li></ul>`},
     {h:'Мини-проектирование', html:`<p>Стажёру могут дать вопрос «как бы ты сделал…». Никто не ждёт идеальной архитектуры, проверяют ход мысли. Скелет ответа:</p><ul><li>Уточнить требования: кто клиенты, сколько запросов, что важнее — свежесть или скорость.</li><li>API: эндпоинты, параметры, формат ответа и ошибок.</li><li>Данные: сущности, где хранить и почему (PostgreSQL или MongoDB), индексы.</li><li>Узкие места: кэш, пагинация, что будет при падении зависимости.</li><li>Как тестировать и что мониторить.</li></ul>`},
@@ -1485,8 +1485,8 @@ git push -u origin feature/BDUI-123-min-version-filter`},
     {q:'Попросили спроектировать сервис. С чего начать?', opts:['С выбора базы данных','С уточнения требований и нагрузки','С названия классов','С Kubernetes'], a:1, why:'Решения зависят от требований. Без них любая архитектура — гадание.'}
   ],
   interview:[
-    {q:'Расскажи о себе.', a:'Структура: кто ты → что сделал (конкретно, с цифрами) → почему эта команда → чего хочешь. 60–90 секунд. Запиши свой вариант в поле ниже и проговори вслух.'},
-    {q:'Расскажи о своём самом интересном бэкенд-проекте.', a:'Задача → стек и почему он → архитектура (слои, БД, кэш) → самая сложная часть и как решил → что проверено тестами → что бы улучшил. Будь готов к уточняющим вопросам по любой строчке README.'},
+    {q:'Расскажи о себе.', a:'Структура: кто ты, что сделал (конкретно, с цифрами), почему эта команда, чего хочешь. 60–90 секунд. Запиши свой вариант в поле ниже и проговори вслух.'},
+    {q:'Расскажи о своём самом интересном бэкенд-проекте.', a:'Задача, стек и почему он, архитектура (слои, БД, кэш), самая сложная часть и как решил, что проверено тестами, что бы улучшил. Будь готов к уточняющим вопросам по любой строчке README.'},
     {q:'Как бы ты спроектировал сервис, который отдаёт приложению конфигурацию главного экрана?', a:'GET /screens/{name} с platform, app_version, segment. Хранение ревизий в PostgreSQL (или документов в MongoDB), черновик и публикация, валидация схемы по type. Публичное чтение из кэша опубликованной ревизии, фильтрация условий в коде, ETag. Фолбэк на последнюю известную версию. Тесты на совместимость версий, метрики задержки и ошибок.'},
     {q:'Почему Python и Go? Какой нравится больше?', a:'Показать понимание сильных сторон: Python — скорость разработки, экосистема, FastAPI и Pydantic; Go — производительность, простая конкурентность, один бинарник. Сказать, что готов работать на обоих, и привести пример того, что уже попробовал на Go.'},
     {q:'Как ты изучаешь новое?', a:'Официальная документация, маленький прототип, чтение исходников и issues, вопросы коллегам после самостоятельной попытки. Пример: как освоил конкретную технологию за N дней и что сделал.'}
@@ -1749,11 +1749,11 @@ WHERE position = 3;`, out:'Seq Scan on components\n  Filter: (position = 3)\n  R
      a:{code:`screens = db.fetch("SELECT id FROM screens LIMIT 100")
 for s in screens:
     s["components"] = db.fetch(
-        "SELECT * FROM components WHERE screen_id = $1", s["id"])`, out:'101 запрос\n≈ 101 × 2 мс сети = 0.2 с'},
+        "SELECT * FROM components WHERE screen_id = $1", s["id"])`, out:'101 запрос\nпо 2 мс сети на каждый — около 0,2 с'},
      b:{code:`screens = db.fetch("SELECT id FROM screens LIMIT 100")
 rows = db.fetch(
     "SELECT * FROM components WHERE screen_id = ANY($1)",
-    [s["id"] for s in screens])`, out:'2 запроса\n≈ 2 × 2 мс сети = 4 мс'},
+    [s["id"] for s in screens])`, out:'2 запроса\nпо 2 мс сети на каждый — около 4 мс'},
      ans:'b', why:'Вариант {a} — классический N+1: каждый запрос быстрый, но сетевые задержки складываются. Пакетный запрос {b} делает то же за два обращения.'}
   ],
   build:[
@@ -2021,7 +2021,7 @@ const CHECKLIST = [
 ];
 
 /* ---------- state ---------- */
-const APP_VERSION = '1.1.1';
+const APP_VERSION = '1.1.2';
 const KEY = 'be-intern-course-v1';
 let S = {read:{}, quiz:{}, task:{}, code:{}, check:{}, notes:{}};
 try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch(e) {}
@@ -2943,10 +2943,10 @@ function bdResolve(){
     const min = VER_RE.test(c.min_version) ? c.min_version : '';
     let r = '', note = '';
     if (min && (bd.version >= min) !== (cmpVer(bd.version, min) >= 0))
-      note = 'Сравнение версий строками дало бы обратный ответ: "' + bd.version + '" ' + (bd.version >= min ? '≥' : '<') + ' "' + min + '"';
+      note = 'Сравнение версий строками дало бы обратный ответ: "' + bd.version + '" ' + (bd.version >= min ? 'не меньше' : 'меньше') + ' "' + min + '"';
     if (!c.enabled) r = 'выключен в админке';
     else if (c.platforms.length && !c.platforms.includes(bd.platform)) r = 'не для платформы ' + BD_PLATFORMS[bd.platform];
-    else if (min && cmpVer(bd.version, min) < 0) r = 'нужна версия ≥ ' + min;
+    else if (min && cmpVer(bd.version, min) < 0) r = 'нужна версия не ниже ' + min;
     else if (c.segments.length && !c.segments.includes(bd.segment)) r = 'только для сегмента: ' + c.segments.map(s => BD_SEGMENTS[s].toLowerCase()).join(', ');
     return {c, ok:!r, r, note};
   });
@@ -2981,7 +2981,7 @@ WHERE screen = 'main'
   AND (cardinality(segments) = 0 OR '${bd.segment}' = ANY(segments))
   AND (min_version IS NULL OR min_version <= '{${verParts(bd.version).join(',')}}'::int[])
 ORDER BY position;`;
-  const mongo = `// версия хранится числом: 5.10.0 → 51000, чтобы $lte сравнивал правильно
+  const mongo = `// версия хранится числом: 5.10.0, 51000, чтобы $lte сравнивал правильно
 db.components.find({
   screen: "main",
   enabled: true,
@@ -3005,7 +3005,7 @@ X-User-Segment: ${bd.segment}`;
   let view = '';
   if (bd.view === 'json') view = `<div><div class="code-file">Ответ сервера</div>${code('HTTP/1.1 200 OK\nContent-Type: application/json\nCache-Control: max-age=300\nETag: "' + etag(json) + '"\n\n' + json).replace('<pre>', '<pre class="json">')}</div>`;
   else if (bd.view === 'db') view = bdDbHtml();
-  else view = `<div class="stage"><div class="phone" data-pl="${bd.platform}"><div class="ph-bar"><span>9:41</span><span>${BD_PLATFORMS[bd.platform]} · ${bd.version}</span></div><div class="ph-top">Главная</div><div class="ph-body">${shown.map(bdRenderComp).join('') || '<div class="ph-empty">Сервер не отдал ни одного компонента. Проверь условия показа.</div>'}</div></div></div>`;
+  else view = `<div class="stage"><div class="phone" data-pl="${bd.platform}"><div class="ph-bar"><span>9:41</span><span>${BD_PLATFORMS[bd.platform]} ${bd.version}</span></div><div class="ph-top">Главная</div><div class="ph-body">${shown.map(bdRenderComp).join('') || '<div class="ph-empty">Сервер не отдал ни одного компонента. Проверь условия показа.</div>'}</div></div></div>`;
   box.innerHTML = `
     <div><div class="code-file">Запрос клиента</div>${code(req)}</div>
     <div class="seg" id="bd-view">${Object.entries(BD_VIEWS).map(([k,v]) => `<button data-v="${k}" class="${bd.view === k ? 'on' : ''}" aria-pressed="${bd.view === k}">${v}</button>`).join('')}</div>
@@ -3032,7 +3032,7 @@ function renderPlayground(body){
       <div class="field">Компоненты экрана main<div class="blist">${bd.components.map((c,i) => `<div class="bitem ${c.id === bd.sel ? 'sel' : ''} ${c.enabled ? '' : 'hid'}"><span class="nm" data-sel="${c.id}">${BD_TYPES[c.type].label}<span class="bd-id">${c.id}</span></span><button class="ib" title="Выше" aria-label="Переместить выше" data-up="${i}">↑</button><button class="ib" title="Ниже" aria-label="Переместить ниже" data-down="${i}">↓</button><button class="ib" title="${c.enabled ? 'Выключить' : 'Включить'}" aria-label="${c.enabled ? 'Выключить компонент' : 'Включить компонент'}" data-tog="${i}">${c.enabled ? '●' : '◌'}</button><button class="ib" title="Удалить" aria-label="Удалить компонент" data-del="${i}">✕</button></div>`).join('')}</div></div>
       <div class="field"><label for="addType">Добавить компонент</label><div class="btns" style="flex-wrap:nowrap"><select id="addType" style="flex:1;min-width:0">${Object.entries(BD_TYPES).map(([k,v]) => `<option value="${k}">${v.label}</option>`).join('')}</select><button class="btn" id="addBlock" aria-label="Добавить компонент">+</button></div></div>
       ${sel ? `<div class="panel stack" style="gap:10px;padding:14px">
-        <span class="eyebrow">${BD_TYPES[sel.type].label} · ${sel.id}</span>
+        <span class="eyebrow">${BD_TYPES[sel.type].label}, ${sel.id}</span>
         ${BD_TYPES[sel.type].fields.map(([k,l]) => `<label class="field" for="f-${k}">${l}${k === 'body' ? `<textarea id="f-${k}" data-f="${k}" rows="3">${esc(sel.props[k])}</textarea>` : `<input id="f-${k}" data-f="${k}" value="${esc(sel.props[k])}">`}</label>`).join('')}
         <span class="eyebrow" style="margin-top:6px">Условия показа</span>
         <label class="bd-chk"><input type="checkbox" id="bd-en" ${sel.enabled ? 'checked' : ''}> Компонент включён</label>
